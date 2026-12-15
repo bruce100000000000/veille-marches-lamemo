@@ -1,0 +1,35 @@
+# ============================================================================
+#  FICHE PARTENAIRE — modèle. Copiez ce fichier (un par partenaire), renommez-le,
+#  remplissez-le puis passez « actif » à true.
+# ============================================================================
+
+entite: "Partenaire modèle"
+type: partenaire
+actif: false
+est_pme: null
+
+domaines:
+  - energie_climat
+
+roles_possibles:
+  mandataire: false
+  membre_groupement: true
+  sous_traitant: true
+
+agrements:
+  - code: D13
+    intitule: "Études générales"
+    valide_jusqu_au: null
+    statut: manquant
+    justificatif: ""
+
+qualifications: []
+references: []
+experts: []
+
+finances:
+  chiffre_affaires_moyen_dh: null
+  statut: manquant
+
+contact: ""          # pour mémoire — l'outil ne contacte jamais personne
+remarques: ""

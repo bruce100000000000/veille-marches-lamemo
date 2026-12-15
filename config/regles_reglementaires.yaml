@@ -1,0 +1,33 @@
+# ============================================================================
+#  RÈGLES RÉGLEMENTAIRES — distinctes des exigences propres à chaque dossier.
+#
+#  Une règle n'est affichée comme « vérifiée » que si statut = verifiee ET que la source
+#  (texte, article) et la date de vérification sont renseignées. Les autres apparaissent
+#  comme « à vérifier » et ne sont jamais utilisées pour conclure.
+#  Les exigences du dossier (RC, CPS…) priment pour chaque marché ; ces règles servent de rappel.
+# ============================================================================
+
+regles:
+  - id: groupement_cadre
+    sujet: groupement
+    texte: "Cadre général des groupements (conjoint / solidaire), rôle et solidarité du mandataire, justification des capacités par les membres."
+    source: "Décret relatif aux marchés publics en vigueur (n° 2-22-431 du 8 mars 2023, à confirmer) — article à préciser"
+    date_verification: null
+    verifie_par: ""
+    statut: a_verifier
+
+  - id: sous_traitance_cadre
+    sujet: sous_traitance
+    texte: "Conditions de recours à la sous-traitance : déclaration, acceptation par le maître d'ouvrage, plafond éventuel, prestations ne pouvant être sous-traitées."
+    source: "Décret relatif aux marchés publics en vigueur et CCAG applicable — articles à préciser"
+    date_verification: null
+    verifie_par: ""
+    statut: a_verifier
+
+  - id: agrement_be
+    sujet: agrements
+    texte: "Système d'agrément des bureaux d'études (domaines D1, D2…) : périmètre et validité."
+    source: "Texte d'agrément en vigueur — à préciser"
+    date_verification: null
+    verifie_par: ""
+    statut: a_verifier

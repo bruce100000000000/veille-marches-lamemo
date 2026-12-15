@@ -1,0 +1,4 @@
+# Copiez ce fichier en « identifiants_portail.yaml » et renseignez le compte entreprise LAMEMO
+# du portail marchespublics.gov.ma. Ce fichier reste sur votre poste (exclu de git).
+login: ""
+mot_de_passe: ""

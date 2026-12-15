@@ -1,0 +1,80 @@
+# ============================================================================
+#  FICHE CAPACITÉS — LAMEMO  (à compléter et tenir à jour)
+#
+#  Pour chaque élément, « statut » vaut :
+#    documente  : pièce justificative disponible (indiquer le chemin dans « justificatif »)
+#    declare    : capacité déclarée mais justificatif non réuni
+#    manquant   : information à compléter
+#  L'outil ne considère une condition « satisfaite sur pièces » que si le statut est « documente »
+#  et, pour un agrément, si la date de validité couvre l'échéance du marché.
+# ============================================================================
+
+entite: LAMEMO
+type: candidat                 # candidat (nous) | partenaire
+actif: true
+# Passez à true une fois la fiche complète et vérifiée : un agrément absent de la liste sera alors
+# considéré comme NON détenu (condition éliminatoire). Tant que false, il est signalé « à vérifier ».
+fiche_complete: false
+# Identité (ICE, IF, RC, e-mail) : saisie via Configurer_identite.cmd, stockée hors de ce fichier.
+est_pme: null                  # true / false / null (inconnu) — utile pour les marchés réservés aux TPE/PME
+
+# Domaines : utilisez les clés de config/mots_cles.yaml
+domaines:
+  - environnement
+  - eau_assainissement
+  - risques_hse
+  - dechets_economie_circulaire
+  - energie_climat           # avec les partenaires compétents
+  - ingenierie_amo
+  - formation
+
+roles_possibles:
+  seul: true
+  mandataire: true
+  membre_groupement: true
+  sous_traitant: true
+
+agrements:
+  # Exemple — remplacez par vos agréments réels (code exact tel qu'affiché sur le portail).
+  - code: D19
+    intitule: "Études d'impact sur l'environnement"
+    valide_jusqu_au: null      # AAAA-MM-JJ
+    statut: manquant
+    justificatif: ""
+
+qualifications: []             # pour les marchés de travaux (secteur / classe), le cas échéant
+
+references:
+  # - intitule: "EIES d'une unité industrielle"
+  #   client: "..."
+  #   annee: 2024
+  #   montant_dh: 450000
+  #   domaines: [environnement]
+  #   statut: documente
+  #   justificatif: "references/attestation_xxx.pdf"
+  []
+
+experts:
+  # - profil: "Environnementaliste senior"
+  #   nom: "..."
+  #   diplome: "Ingénieur d'État"
+  #   experience_ans: 12
+  #   domaines: [environnement, risques_hse]
+  #   mots_cles: [environnementaliste, eies, pges]
+  #   disponibilite: "disponible"        # disponible | partielle | indisponible
+  #   statut: documente                  # CV et diplôme disponibles
+  #   justificatif: "cv/xxx.pdf"
+  []
+
+finances:
+  chiffre_affaires_moyen_dh: null
+  annees: ""
+  statut: manquant
+  justificatif: ""
+
+pieces_administratives:
+  # Pièces récurrentes du dossier administratif, avec leur date de validité.
+  attestation_fiscale:      {valide_jusqu_au: null, statut: manquant}
+  attestation_cnss:         {valide_jusqu_au: null, statut: manquant}
+  registre_commerce:        {valide_jusqu_au: null, statut: manquant}
+  certificat_signature_electronique: {valide_jusqu_au: null, statut: manquant}

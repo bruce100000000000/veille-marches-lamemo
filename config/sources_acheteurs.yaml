@@ -1,0 +1,40 @@
+# ============================================================================
+#  SITES OFFICIELS DES ACHETEURS — fichier modifiable
+#
+#  type: atexo  → plateforme identique au portail national (même fonctionnement, même formulaire DCE)
+#        base   : adresse racine de la plateforme
+#  type: page   → page publique listant les appels d'offres (tableau ou liste)
+#        url    : adresse de la page ; chaque ligne doit montrer un intitulé et une date limite
+#  actif: false pour suspendre une source.
+#
+#  Vérifiés le 15/12/2026 :
+#   - ONCF : renvoie vers le portail national (déjà couvert) → inutile ici.
+#   - ONEE : site injoignable depuis ce poste le 15/12/2026 → à revoir.
+#   - Département du Développement durable (environnement.gov.ma) : page « Appels d'offres » sans liste
+#     exploitable le 15/12/2026 → à revoir.
+# ============================================================================
+
+sources:
+  - nom: MASEN
+    type: atexo
+    base: https://etendering.masen.ma
+    acheteur: "MASEN — Moroccan Agency for Sustainable Energy"
+    actif: true
+
+  - nom: AMEE
+    type: page
+    url: https://amee.ma/appels-doffres/
+    acheteur: "AMEE — Agence Marocaine pour l'Efficacité Énergétique"
+    actif: true
+
+  - nom: Groupe Al Omrane
+    type: page
+    url: https://www.alomrane.gov.ma/Eservices/Appels-d-offres
+    acheteur: "Groupe Al Omrane"
+    actif: true
+
+  - nom: ANDZOA
+    type: page
+    url: "https://www.andzoa.ma/appels-d'offres/"
+    acheteur: "ANDZOA — Agence Nationale pour le Développement des Zones Oasiennes et de l'Arganier"
+    actif: true

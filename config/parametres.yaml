@@ -1,0 +1,38 @@
+# ============================================================================
+#  PARAMÈTRES DE LA VEILLE — fichier modifiable
+# ============================================================================
+
+portail:
+  pause_entre_requetes_s: 1.5      # politesse envers le portail
+  timeout_s: 90
+  max_pages_consultations: null    # null = toutes (≈ 67 pages de 50) ; mettre 3 pour un essai rapide
+  bons_de_commande: true
+  categories_bons_de_commande: [services, travaux]   # services, travaux, fournitures
+  max_pages_bons_de_commande: 40
+
+# Téléchargement des dossiers (DCE).
+# Constat du 15/12/2026 : le portail n'accorde le DCE qu'à un compte entreprise connecté (création de compte = ICE réel).
+#   mode: desactive → chaque DCE est signalé « récupération manuelle » (déposer le ZIP dans donnees/dossiers/<marché>/)
+#   mode: compte    → l'outil se connecte avec le compte LAMEMO et télécharge les DCE des marchés pertinents.
+#                     Renseignez vous-même config/identifiants_portail.yaml (login, mot_de_passe) — fichier local,
+#                     jamais partagé. En activant ce mode vous autorisez l'outil à accepter les conditions
+#                     d'utilisation du portail lors de chaque téléchargement.
+telechargement_dce:
+  mode: desactive                  # desactive | compte
+  # Raison sociale, ICE, IF, RC et e-mail : saisis par l'utilisateur (Configurer_identite.cmd),
+  # enregistrés dans config/identite_entreprise.yaml (local, non publié).
+  pertinence_minimale: 40          # ne télécharge que les marchés au moins aussi pertinents
+
+filtres:
+  jours_minimum_avant_echeance: 3  # en dessous, le marché est écarté (préparation impossible)
+  pertinence_detail: 15            # score à partir duquel la fiche détail est consultée
+  pertinence_minimale: 30          # en dessous : « À écarter » (hors cœur de métier)
+  pertinence_forte: 60
+
+charge:
+  jours_confortables: 21           # délai jugé confortable pour un dossier complet
+  seuil_charge_elevee: 7           # points de charge (voir LISEZMOI) au-delà desquels la charge est « Élevée »
+
+synthese:
+  jour_recap_hebdomadaire: 0       # 0 = lundi … 6 = dimanche
+  jours_alerte_echeance: 7         # échéances proches signalées dans la synthèse quotidienne

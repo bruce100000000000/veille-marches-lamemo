@@ -1,0 +1,277 @@
+# ============================================================================
+#  MOTS-CLÉS DE VEILLE LAMEMO — fichier modifiable
+#  - Les accents et majuscules sont ignorés lors de la recherche.
+#  - « poids » : importance du domaine dans le score de pertinence (0 à 2).
+#  - Un mot-clé entre guillemets peut contenir des espaces ; il est cherché tel quel.
+#  - Les mots très courts (sigles) sont cherchés comme mots entiers (« HSE », « PGES »).
+# ============================================================================
+
+domaines:
+  environnement:
+    libelle: "Environnement"
+    poids: 1.5
+    mots_cles:
+      - "étude d'impact"
+      - "études d'impact"
+      - "étude d'impact sur l'environnement"
+      - "EIE"
+      - "EIES"
+      - "évaluation environnementale"
+      - "évaluation environnementale et sociale"
+      - "évaluation stratégique environnementale"
+      - "notice d'impact"
+      - "PGES"
+      - "plan de gestion environnementale"
+      - "plan de gestion environnementale et sociale"
+      - "CGES"
+      - "cadre de gestion environnementale"
+      - "suivi environnemental"
+      - "surveillance environnementale"
+      - "audit environnemental"
+      - "acceptabilité environnementale"
+      - "autorisation environnementale"
+      - "conformité environnementale"
+      - "diagnostic environnemental"
+      - "état initial de l'environnement"
+      - "biodiversité"
+      - "ISO 14001"
+      - "management environnemental"
+      - "qualité de l'air"
+      - "monitoring environnemental"
+      - "plan d'action de réinstallation"
+      - "études environnementales"
+      - "étude environnementale"
+
+  eau_assainissement:
+    libelle: "Eau et assainissement"
+    poids: 1.5
+    mots_cles:
+      - "assainissement"
+      - "eaux usées"
+      - "station d'épuration"
+      - "STEP"
+      - "épuration"
+      - "traitement des eaux"
+      - "réutilisation des eaux"
+      - "REUT"
+      - "eaux épurées"
+      - "dessalement"
+      - "effluents"
+      - "effluents industriels"
+      - "rejets liquides"
+      - "efficacité hydrique"
+      - "économie d'eau"
+      - "économies d'eau"
+      - "audit hydrique"
+      - "diagnostic hydrique"
+      - "bilan hydrique"
+      - "schéma directeur d'assainissement"
+      - "plan directeur d'assainissement"
+      - "gestion des ressources en eau"
+      - "qualité des eaux"
+      - "analyses des eaux"
+      - "eaux pluviales"
+      - "boues"
+      - "lixiviats"
+
+  risques_hse:
+    libelle: "Risques et HSE"
+    poids: 1.3
+    mots_cles:
+      - "étude de dangers"
+      - "études de dangers"
+      - "étude des dangers"
+      - "HSE"
+      - "hygiène, sécurité et environnement"
+      - "hygiène sécurité environnement"
+      - "santé sécurité"
+      - "prévention des risques"
+      - "risques industriels"
+      - "risques technologiques"
+      - "analyse des risques"
+      - "cartographie des risques"
+      - "diagnostic de conformité"
+      - "conformité réglementaire"
+      - "audit réglementaire"
+      - "veille réglementaire"
+      - "plan d'urgence"
+      - "plan d'opération interne"
+      - "POI"
+      - "sécurité industrielle"
+      - "installations classées"
+      - "ISO 45001"
+      - "santé et sécurité au travail"
+      - "système de management intégré"
+      - "QHSE"
+
+  dechets_economie_circulaire:
+    libelle: "Déchets et économie circulaire"
+    poids: 1.3
+    mots_cles:
+      - "déchets"
+      - "gestion des déchets"
+      - "valorisation des déchets"
+      - "valorisation"
+      - "économie circulaire"
+      - "plan directeur de gestion des déchets"
+      - "PDGDMA"
+      - "décharge contrôlée"
+      - "centre d'enfouissement"
+      - "centre de tri"
+      - "compostage"
+      - "déchets dangereux"
+      - "déchets industriels"
+      - "déchets ménagers"
+      - "réhabilitation de décharge"
+      - "recyclage"
+
+  energie_climat:
+    libelle: "Énergie, climat et durabilité"
+    poids: 1.1
+    mots_cles:
+      - "efficacité énergétique"
+      - "audit énergétique"
+      - "audits énergétiques"
+      - "diagnostic énergétique"
+      - "décarbonation"
+      - "décarbonisation"
+      - "bilan carbone"
+      - "empreinte carbone"
+      - "gaz à effet de serre"
+      - "GES"
+      - "changement climatique"
+      - "adaptation au changement climatique"
+      - "plan climat"
+      - "transition énergétique"
+      - "développement durable"
+      - "durabilité"
+      - "RSE"
+      - "énergies renouvelables"
+      - "neutralité carbone"
+      - "ISO 50001"
+      - "ISO 14064"
+      - "ISO 14067"
+
+  ingenierie_amo:
+    libelle: "Ingénierie et AMO"
+    poids: 0.8          # générique : compte surtout combiné à un autre domaine
+    mots_cles:
+      - "assistance à maîtrise d'ouvrage"
+      - "assistance à la maîtrise d'ouvrage"
+      - "AMO"
+      - "étude de faisabilité"
+      - "études de faisabilité"
+      - "assistance technique"
+      - "accompagnement"
+      - "coordination"
+      - "zone industrielle"
+      - "parc industriel"
+      - "plateforme industrielle"
+      - "schéma directeur"
+      - "plan d'aménagement"
+
+  formation:
+    libelle: "Formation et assistance technique"
+    poids: 0.9
+    mots_cles:
+      - "formation"
+      - "renforcement des capacités"
+      - "sensibilisation"
+      - "accompagnement technique"
+
+# Termes signalant une mission intellectuelle : ils « sauvent » un marché de travaux,
+# de fournitures ou d'exploitation qui serait sinon peu prioritaire.
+missions_pertinentes:
+  - "étude"
+  - "études"
+  - "assistance technique"
+  - "assistance à maîtrise d'ouvrage"
+  - "AMO"
+  - "suivi environnemental"
+  - "contrôle et suivi"
+  - "diagnostic"
+  - "audit"
+  - "accompagnement"
+  - "formation"
+  - "évaluation"
+  - "élaboration"
+  - "expertise"
+  - "conseil"
+
+# Indices de marchés de travaux, fournitures ou exploitation (non prioritaires sauf mission pertinente).
+non_prioritaires:
+  - "travaux"
+  - "fourniture"
+  - "fournitures"
+  - "acquisition"
+  - "achat"
+  - "exploitation"
+  - "gestion déléguée"
+  - "entretien"
+  - "maintenance"
+  - "réalisation"
+  - "construction"
+  - "location"
+  # prestations d'exploitation classées « Services » par le portail
+  - "collecte"
+  - "nettoiement"
+  - "nettoyage"
+  - "curage"
+  - "gestion des stations"
+  - "gestion et surveillance"
+  - "surveillance des stations"
+  - "mise à disposition"
+  - "pompage"
+  - "externalisation"
+  - "inspection télévisée"
+  - "vidange"
+  - "transport des déchets"
+
+# Expressions retirées du texte avant la recherche (faux amis).
+# Ex. « formations sanitaires » désigne des établissements de santé, pas une formation.
+expressions_ignorees:
+  - "formations sanitaires"
+  - "formation sanitaire"
+  - "formations hospitalières"
+  - "centre de formation"
+  - "centres de formation"
+  - "institut de formation"
+  - "établissement de formation"
+  - "établissements de formation"
+  - "salle de formation"
+  - "station de transfert d'énergie par pompage"
+
+# Exclusions fortes : le marché est écarté quel que soit le score.
+exclusions:
+  - "gardiennage"
+  - "nettoyage des locaux"
+  - "restauration collective"
+  - "fournitures de bureau"
+  - "carburant"
+  - "matériel informatique"
+  - "véhicules"
+  - "pièces de rechange"
+  - "impression"
+  - "traiteur"
+  - "location de voitures"
+  - "occupation temporaire"
+  - "médicaments"
+  - "produits pharmaceutiques"
+  - "habillement"
+  - "denrées alimentaires"
+  - "billets d'avion"
+  - "assurance"
+  - "frais de restauration"
+  - "frais de réception"
+  - "pause-café"
+  - "pause café"
+  - "blanchissage"
+  - "hébergement"
+  - "location de salle"
+
+# Agréments (bureaux d'études) qui signalent un marché dans le cœur de métier : points ajoutés au score.
+# Libellés relevés sur le portail. Ajoutez les autres domaines pertinents (ex. hydraulique) avec leur code exact.
+agrements_coeur_de_metier:
+  D19: 25     # Études d'impact sur l'environnement
+  D20: 8      # Géologie, géophysique, hydrologie, hydrogéologie
+  D13: 5      # Études générales
