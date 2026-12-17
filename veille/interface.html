@@ -272,6 +272,10 @@ const badge = c => `<span class="badge" style="background:${COUL[c]||'#666'}">${
 async function api(chemin, corps) {
   const opts = corps === undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json","X-Jeton":JETON}, body:JSON.stringify(corps)};
   const r = await fetch(chemin, opts);
+  if (r.status === 403 && corps !== undefined) {      // application relancée depuis l'ouverture de la page : nouveau jeton
+    location.reload();
+    return {erreur: "L'application a redémarré : la page se recharge, recommencez l'action."};
+  }
   let d = {};
   try { d = await r.json(); } catch (e) { d = {erreur: "Réponse illisible de l'application."}; }
   return d;
@@ -453,6 +457,7 @@ async function deposer(cle, fichiers) {
     toast(`Envoi de ${f.name}…`);
     try {
       const r = await fetch(`/api/deposer?cle=${encodeURIComponent(cle)}&nom=${encodeURIComponent(f.name)}`, {method:"POST", headers:{"X-Jeton":JETON}, body:f});
+      if (r.status === 403) { toast("L'application a redémarré : la page se recharge, recommencez le dépôt."); setTimeout(() => location.reload(), 2500); return; }
       const d = await r.json();
       if (d.erreur) { toast(d.erreur); return; }
       ok++; derniers = d.fichiers;

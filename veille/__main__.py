@@ -310,12 +310,8 @@ def main(argv=None):
         return 0
     manque = identite_manquante()
     if manque:
-        if sys.stdin.isatty():
-            print("L'identité de l'entreprise n'est pas renseignée (" + ", ".join(manque) + ").")
-            if input("La saisir maintenant ? (o/n) ").strip().lower().startswith("o"):
-                saisir_identite()
-        else:
-            print("Identité de l'entreprise à compléter : ouvrez l'application Veille LAMEMO → Réglages (" + ", ".join(manque) + ").")
+        # Jamais de question ici : la veille tourne aussi sans personne devant l'écran (tâche quotidienne).
+        print("Identité de l'entreprise à compléter : ouvrez l'application Veille LAMEMO → Réglages (" + ", ".join(manque) + ").")
     debut = datetime.now().replace(microsecond=0)
     configurer_journal(DONNEES / "journaux" / f"veille_{debut:%Y-%m-%d}.log", args.verbeux)
     params = charger_parametres()
