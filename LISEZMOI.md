@@ -6,41 +6,59 @@ avec leurs sources, et classe chaque opportunité. **Il ne soumissionne pas et n
 
 ## Démarrage
 
-1. `Installer.cmd` — une seule fois (bibliothèques Python).
-2. Compléter `config/capacites/LAMEMO.yaml` (agréments, références, experts, CA) et une fiche par partenaire
-   (copier `partenaire_modele.yaml`).
-3. `Lancer_veille.cmd` — collecte, analyse, classement ; ouvre le tableau de bord à la fin.
-   Essai rapide : `Lancer_veille.cmd --max-pages 3`.
-4. Exécution quotidienne : tâche Windows « Veille marches LAMEMO » créée le 15/12/2026, chaque jour à 7 h 30
-   (journal : `donnees/journaux/tache_planifiee.log`). Pour la recréer ou changer l'heure : `Planifier_tache_quotidienne.cmd`.
-   Pour la supprimer : `schtasks /Delete /TN "Veille marches LAMEMO" /F`.
+1. **Installer** — double-cliquez sur `Installer.cmd` (une seule fois par ordinateur). Il installe les bibliothèques
+   et crée le raccourci **« Veille LAMEMO »** sur le bureau, puis ouvre l'application.
+2. **Ouvrir l'application** — double-cliquez sur « Veille LAMEMO » (bureau) ou `Veille LAMEMO.cmd`. Elle s'ouvre
+   dans le navigateur ; laissez la petite fenêtre noire ouverte pendant l'utilisation.
+3. **Réglages (premier usage)** — identité de l'entreprise, compte du portail (puis « Tester la connexion »),
+   veille automatique quotidienne, mots-clés.
+4. **Accueil → « Lancer la veille »** — progression affichée en direct. Les résultats apparaissent dans « Marchés ».
+5. **Marchés** — filtres (catégorie, recherche, nouveaux, échéance proche, DCE à récupérer), fiche complète de
+   chaque marché, lien vers le portail. Pour un DCE non téléchargé : glissez ses fichiers sur la ligne du marché
+   (ou « Déposer le DCE »), puis « Ré-analyser les dossiers déposés ».
 
-## Utiliser l'outil sur un autre poste
+**Horaires du portail** : marchespublics.gov.ma n'est accessible que **de 7h30 à minuit (heure du Maroc)**. En dehors,
+la veille le signale, garde les marchés déjà connus et consulte seulement les sites des acheteurs. Choisissez
+l'heure de la veille automatique dans ce créneau (09:00 par défaut).
+
+**Compte du portail** : les DCE ne sont délivrés qu'à un compte entreprise connecté. Des identifiants refusés ne
+sont jamais renvoyés au portail (pour ne pas bloquer le compte) : corrigez-les dans Réglages.
+
+Les fiches capacités (`config/capacites/LAMEMO.yaml` et une par partenaire, à partir de `partenaire_modele.yaml`)
+se complètent à la main : Réglages → « Ouvrir le dossier des fiches capacités ».
+
+Outils en ligne de commande (dossier `outils/`) : `Lancer_veille.cmd` (veille sans l'application ;
+`--max-pages 3` pour un essai), `Analyser_dossiers.cmd`, `Configurer_identite.cmd`,
+`Planifier_tache_quotidienne.cmd`, `Veille_planifiee.cmd` (utilisé par la tâche Windows).
+
+## Installer sur un autre ordinateur
 
 Dépôt public : https://github.com/bruce100000000000/veille-marches-lamemo
 
-1. Installer sur le poste : [Python 3.11+](https://www.python.org/downloads/) (cocher « Add python.exe to PATH ») et
-   [Git](https://git-scm.com/download/win) ; Claude Code en option (se connecter avec son compte Claude).
-2. Dans un terminal : `git clone https://github.com/bruce100000000000/veille-marches-lamemo`
-3. Dans le dossier cloné : `Installer.cmd` — installe les bibliothèques, lance les tests, **demande l'identité
-   de l'entreprise** (raison sociale, ICE, IF, RC, e-mail) et propose la tâche quotidienne.
-4. Si un compte du portail fonctionne : copier `config/identifiants_portail.exemple.yaml` en
-   `config/identifiants_portail.yaml` et le remplir.
-5. `Lancer_veille.cmd` — ou ouvrir le dossier dans Claude Code et demander « lance la veille ».
+**Le plus simple — avec Claude** (application Claude de bureau, onglet Code, connecté au compte Claude) :
+1. Installer [Python 3.11+](https://www.python.org/downloads/) en cochant « Add python.exe to PATH ».
+2. Télécharger l'outil : sur la page du dépôt, bouton vert « Code » → « Download ZIP », puis décompresser le ZIP
+   (par exemple dans le dossier Documents).
+3. Dans Claude (onglet Code), ouvrir ce dossier et écrire : **« installe la veille LAMEMO »**. Claude lance
+   l'installation, crée le raccourci « Veille LAMEMO » sur le bureau et la tâche quotidienne Claude
+   (rapport chaque matin).
+4. Dans l'application qui s'ouvre, onglet **Réglages** : identité de l'entreprise, compte du portail, et
+   « Veille automatique chaque jour » (la veille Windows, qui tourne même si Claude est fermé).
+
+**Sans Claude** : étapes 1 et 2, puis double-cliquer sur `Installer.cmd`, puis Réglages comme à l'étape 4.
 
 **Données qui ne quittent jamais le poste** (exclues de git) : l'identité de l'entreprise
-(`config/identite_entreprise.yaml`, à modifier avec `Configurer_identite.cmd`), le compte du portail
-(`config/identifiants_portail.yaml`), les dossiers téléchargés (`donnees/`) et les résultats (`sorties/`).
-Si l'identité n'est pas renseignée, l'outil la demande au lancement et la signale dans l'onglet
-« Capacités à compléter ».
+(`config/identite_entreprise.yaml`), le compte du portail (`config/identifiants_portail.yaml`), les dossiers
+téléchargés (`donnees/`) et les résultats (`sorties/`). Tout se saisit dans Réglages.
 
-Mettre à jour un poste : `git pull` dans le dossier.
+Mettre à jour : `git pull` dans le dossier (ou retélécharger le ZIP et le décompresser par-dessus : l'identité, le compte du
+portail, `donnees/` et `sorties/` sont conservés ; les mots-clés et paramètres modifiés sont remplacés par ceux du ZIP).
 
 ## Résultats (`sorties/`)
 
 | Fichier | Contenu |
 |---|---|
-| `index.html` | Tableau de bord filtrable (catégorie, texte) avec lien vers chaque fiche |
+| `index.html` | Tableau de bord statique filtrable (l'application Veille LAMEMO offre la même liste, avec le dépôt des DCE) |
 | `Veille_LAMEMO_AAAA-MM-JJ.xlsx` | Classeur filtrable : Opportunités, Conditions (avec passages cités), Groupement & ST, Croisement capacités, Checklists, Modifications, Capacités à compléter |
 | `fiches/*.html` | Une fiche par marché : qui, quoi, où, quand, conditions, partenaire, montage, prochaines actions, checklist, points bloquants, documents sources |
 | `synthese_AAAA-MM-JJ.html` | Synthèse quotidienne : nouveautés, modifications, échéances proches, DCE à récupérer |
@@ -48,9 +66,9 @@ Mettre à jour un poste : `git pull` dans le dossier.
 
 ## Fichiers à modifier (`config/`)
 
-- `mots_cles.yaml` — domaines, mots-clés, poids, missions pertinentes, exclusions, faux amis.
+- `mots_cles.yaml` — domaines, mots-clés, poids, missions pertinentes, exclusions, faux amis (les listes se
+  modifient aussi dans Réglages → Mots-clés).
 - `parametres.yaml` — seuils, délais, sources, mode de téléchargement des DCE.
-- `Configurer_identite.cmd` — saisie de l'identité de l'entreprise (stockée localement, jamais publiée).
 - `capacites/*.yaml` — fiche LAMEMO et fiches partenaires (statut `documente` / `declare` / `manquant`).
 - `sources_acheteurs.yaml` — sites officiels des acheteurs (plateformes type portail comme MASEN, ou pages publiques
   d'appels d'offres comme AMEE, Al Omrane, ANDZOA). Ajouter une ligne suffit pour suivre un nouvel acheteur.
@@ -70,10 +88,10 @@ Mettre à jour un poste : `git pull` dans le dossier.
 4. **Documents** — bons de commande et sites d'acheteurs : pièces téléchargées directement. Consultations du portail :
    le DCE n'est délivré qu'à un **compte entreprise connecté** (constat du 15/12/2026 ; l'option « anonyme » n'est pas
    active et la création d'un compte exige un ICE réel). Deux modes (`config/parametres.yaml`) :
-   - `desactive` (défaut) : DCE signalé **« récupération manuelle »** ; déposez le ZIP/PDF dans
-     `donnees/dossiers/<marché>/` puis lancez `Analyser_dossiers.cmd` ;
-   - `compte` : copiez `config/identifiants_portail.exemple.yaml` en `identifiants_portail.yaml`, saisissez le login
-     et le mot de passe du compte LAMEMO ; l'outil se connecte et télécharge les DCE des marchés pertinents.
+   - désactivé (défaut) : DCE signalé **« récupération manuelle »** ; déposez-le sur la ligne du marché
+     (onglet Marchés) puis « Ré-analyser les dossiers déposés » ;
+   - activé (Réglages → Compte du portail → « Télécharger automatiquement les DCE ») : l'outil se connecte avec le
+     compte LAMEMO et télécharge les DCE des marchés pertinents.
 5. **Extraction** — texte page par page ; recherche des clauses sur le groupement (autorisation, forme,
    mandataire, membres, prise en compte des capacités, pièces de constitution), la sous-traitance
    (autorisation, plafonds, déclaration/acceptation, prise en compte des capacités), agréments, références,

@@ -1,4 +1,4 @@
-# Modèle — ne pas remplir ici. Lancez Configurer_identite.cmd (ou « python -m veille identite ») :
+# Modèle — ne pas remplir ici. Ouvrez l'application « Veille LAMEMO » → Réglages → Identité de l'entreprise (ou « python -m veille identite ») :
 # l'outil vous demande ces informations et les enregistre dans config/identite_entreprise.yaml,
 # fichier local qui n'est jamais publié.
 raison_sociale: ""

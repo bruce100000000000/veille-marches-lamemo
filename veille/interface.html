@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="jeton" content="__JETON__">
+<title>Veille LAMEMO</title>
+<style>
+:root{
+  --bg:#f5f5f2;--fg:#1c1c1a;--mut:#64645e;--card:#ffffff;--line:#e0dfd9;--soft:#efeee9;
+  --accent:#1f5fa8;--accent-fg:#ffffff;--accent-soft:#e6eef8;
+  --ok:#1e7d3a;--ok-soft:#e3f2e7;--warn:#8a5d00;--warn-soft:#fbf1dc;--bad:#b3261e;--bad-soft:#fbe7e5;
+  --c-prio:#1e7d3a;--c-part:#1f5fa8;--c-clar:#9a6a00;--c-ecart:#6b6b6b;
+  --radius:10px;--shadow:0 1px 2px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141414;--fg:#ececea;--mut:#a3a39d;--card:#1e1e1e;--line:#333331;--soft:#262625;
+  --accent:#7fb0ea;--accent-fg:#0f1b2b;--accent-soft:#1c2a3b;
+  --ok:#7fcf94;--ok-soft:#173022;--warn:#f0c46e;--warn-soft:#33270f;--bad:#f29b93;--bad-soft:#3a1d1a;
+  --c-prio:#2f9a51;--c-part:#3b7cc9;--c-clar:#b58312;--c-ecart:#7a7a7a;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+a{color:var(--accent)}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.barre{max-width:1180px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.marque{font-weight:700;font-size:17px;margin-right:auto}
+.marque small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{text-decoration:none;color:var(--fg);padding:7px 14px;border-radius:8px;font-weight:600}
+nav a.actif{background:var(--accent-soft);color:var(--accent)}
+nav a:hover{background:var(--soft)}
+main{max-width:1180px;margin:auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:17px;margin:0 0 10px}
+.mut{color:var(--mut)}
+.petit{font-size:13px}
+.carte{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.pile>*+*{margin-top:14px}
+.grille{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--fg);
+  padding:8px 14px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.principal{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.btn.principal:hover{filter:brightness(1.07)}
+.btn.grand{padding:12px 22px;font-size:16px}
+.btn.lien{border:none;background:none;color:var(--accent);padding:4px 6px}
+.btn.danger{color:var(--bad)}
+.rangee{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.alerte{display:flex;gap:12px;align-items:flex-start;border-radius:var(--radius);padding:12px 14px;border:1px solid}
+.alerte b{display:block}
+.alerte.warn{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 35%,transparent);color:var(--fg)}
+.alerte.bad{background:var(--bad-soft);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
+.alerte.ok{background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.alerte .ico{font-weight:800;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:13px;color:#fff}
+.warn .ico{background:var(--warn)} .bad .ico{background:var(--bad)} .ok .ico{background:var(--ok)}
+.alerte .actions{margin-left:auto}
+.tuile{border-radius:var(--radius);padding:14px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-align:left;font:inherit;color:inherit}
+.tuile:hover{border-color:var(--accent)}
+.tuile .n{font-size:30px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.tuile .l{font-weight:600}
+.tuile.prio .n{color:var(--c-prio)} .tuile.part .n{color:var(--c-part)} .tuile.clar .n{color:var(--c-clar)} .tuile.ecart .n{color:var(--c-ecart)}
+.chiffres{display:flex;gap:22px;flex-wrap:wrap}
+.chiffres div b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.progres{height:10px;background:var(--soft);border-radius:6px;overflow:hidden}
+.progres i{display:block;height:100%;background:var(--accent);width:0;transition:width .6s}
+.journal{background:var(--soft);border-radius:8px;padding:10px;font:12px/1.45 Consolas,monospace;max-height:240px;overflow:auto;white-space:pre-wrap;margin-top:8px}
+details summary{cursor:pointer;color:var(--mut);font-size:13px}
+.badge{display:inline-block;white-space:nowrap;padding:2px 10px;border-radius:12px;color:#fff;font-weight:600;font-size:12px}
+.filtres{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.puce{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:20px;padding:5px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.puce[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+input[type=text],input[type=password],input[type=time],input[type=search],input[type=email],textarea{
+  font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+input:focus,textarea:focus,.btn:focus-visible,.puce:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+textarea{min-height:120px;font-size:13px}
+label.champ{display:block;font-weight:600;font-size:13px;margin-bottom:10px}
+label.champ input,label.champ textarea{margin-top:4px;font-weight:400}
+.marche{display:grid;grid-template-columns:150px 1fr 150px auto;gap:12px;align-items:start;padding:12px 14px;border-top:1px solid var(--line)}
+.marche:first-child{border-top:none}
+.marche.survol{background:var(--accent-soft);outline:2px dashed var(--accent)}
+.marche .objet{font-weight:600;color:var(--fg);text-decoration:none}
+.marche .objet:hover{text-decoration:underline}
+.marche .ech b{display:block}
+.marche .acts{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.etiq{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--soft);color:var(--mut);margin:3px 4px 0 0}
+.etiq.bad{background:var(--bad-soft);color:var(--bad)} .etiq.ok{background:var(--ok-soft);color:var(--ok)} .etiq.warn{background:var(--warn-soft);color:var(--warn)}
+.liste-vide{padding:30px;text-align:center;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;
+  display:none;gap:12px;align-items:center;z-index:20;max-width:min(92vw,640px);box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#toast .btn{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent)}
+.statut{font-size:13px;margin-top:6px}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.etapes{counter-reset:e;list-style:none;padding:0;margin:0}
+.etapes li{counter-increment:e;position:relative;padding:0 0 14px 40px}
+.etapes li::before{content:counter(e);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700}
+.cache{display:none!important}
+@media (max-width:760px){
+  .marche{grid-template-columns:1fr}
+  .marche .acts{flex-direction:row;flex-wrap:wrap;align-items:center}
+  .deux{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="barre">
+    <div class="marque">Veille marchés publics — LAMEMO<small>Appels d'offres marocains : environnement, eau, HSE, déchets, énergie, AMO, formation</small></div>
+    <nav aria-label="Sections">
+      <a href="#accueil" data-onglet="accueil">Accueil</a>
+      <a href="#marches" data-onglet="marches">Marchés</a>
+      <a href="#reglages" data-onglet="reglages">Réglages</a>
+      <a href="#aide" data-onglet="aide">Aide</a>
+    </nav>
+    <button class="btn lien petit" id="quitter" title="Fermer l'application">Quitter</button>
+  </div>
+</header>
+
+<main>
+<!-- ============================== ACCUEIL ============================== -->
+<section id="accueil" class="pile">
+  <div id="alertes" class="pile"></div>
+
+  <div class="carte">
+    <div class="rangee" style="justify-content:space-between">
+      <div>
+        <h1>Lancer la veille</h1>
+        <p class="mut" style="margin:0">Parcourt le portail des marchés publics, les bons de commande et les sites des acheteurs, puis classe les marchés. Compter 15 à 25 minutes.</p>
+      </div>
+      <div class="rangee">
+        <button class="btn principal grand" id="lancer">Lancer la veille</button>
+        <button class="btn" id="analyser" title="Après avoir déposé des DCE : analyse sans retourner sur Internet">Ré-analyser les dossiers déposés</button>
+      </div>
+    </div>
+    <div id="execution" class="cache" style="margin-top:14px">
+      <div class="rangee" style="justify-content:space-between;margin-bottom:6px">
+        <b id="exec-etape">…</b><span class="mut petit" id="exec-info"></span>
+      </div>
+      <div class="progres" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="exec-barre"></i></div>
+      <div class="rangee" style="margin-top:8px">
+        <button class="btn danger petit" id="arreter">Arrêter</button>
+      </div>
+      <details><summary>Détails techniques</summary><div class="journal" id="journal"></div></details>
+    </div>
+  </div>
+
+  <div class="carte">
+    <div class="rangee" style="justify-content:space-between;margin-bottom:12px">
+      <h2 style="margin:0">Résultats de la dernière veille <span class="mut petit" id="date-veille"></span></h2>
+      <div class="rangee">
+        <button class="btn" id="ouvrir-excel">Ouvrir le classeur Excel</button>
+        <a class="btn" id="lien-synthese" target="_blank" rel="noopener">Synthèse du jour</a>
+      </div>
+    </div>
+    <div class="grille" id="tuiles"></div>
+    <div class="chiffres" style="margin-top:16px" id="chiffres"></div>
+  </div>
+</section>
+
+<!-- ============================== MARCHÉS ============================== -->
+<section id="marches" class="pile cache">
+  <div class="rangee" style="justify-content:space-between">
+    <div><h1>Marchés</h1><p class="mut" style="margin:0">Cliquez sur un marché pour voir sa fiche complète (conditions, groupement, checklist). Glissez les fichiers d'un DCE sur une ligne pour les déposer.</p></div>
+  </div>
+  <div class="filtres" id="filtres-cat"></div>
+  <div class="filtres">
+    <input type="search" id="recherche" placeholder="Rechercher : acheteur, objet, référence, ville…" style="max-width:420px">
+    <button class="puce" id="f-nouveaux" aria-pressed="false">Nouveaux</button>
+    <button class="puce" id="f-proches" aria-pressed="false">Échéance ≤ 7 jours</button>
+    <button class="puce" id="f-dce" aria-pressed="false">DCE à récupérer</button>
+    <span class="mut petit" id="compte-marches"></span>
+  </div>
+  <div class="carte" style="padding:0" id="liste-marches"><div class="liste-vide">Chargement…</div></div>
+  <input type="file" id="choix-fichiers" multiple class="cache" accept=".zip,.7z,.rar,.pdf,.doc,.docx,.xls,.xlsx,.odt,.txt">
+</section>
+
+<!-- ============================== RÉGLAGES ============================== -->
+<section id="reglages" class="pile cache">
+  <h1>Réglages</h1>
+  <p class="mut" style="margin-top:0">Tout est enregistré uniquement sur cet ordinateur.</p>
+
+  <div class="carte" id="r-compte">
+    <h2>Compte du portail des marchés publics</h2>
+    <p class="mut petit" style="margin-top:0">Nécessaire pour télécharger les dossiers de consultation (DCE). Utilisez le compte entreprise de LAMEMO sur marchespublics.gov.ma.</p>
+    <div class="deux">
+      <label class="champ">Identifiant (login)<input type="text" id="c-login" autocomplete="off"></label>
+      <label class="champ">Mot de passe<input type="password" id="c-mdp" autocomplete="new-password"></label>
+    </div>
+    <label class="rangee petit" style="margin-bottom:12px"><input type="checkbox" id="c-auto"> Télécharger automatiquement les DCE des marchés pertinents avec ce compte
+      <span class="mut">(l'application accepte alors pour vous les conditions d'utilisation du portail à chaque téléchargement)</span></label>
+    <div class="rangee">
+      <button class="btn principal" id="c-enregistrer">Enregistrer</button>
+      <button class="btn" id="c-tester">Tester la connexion</button>
+    </div>
+    <div class="statut" id="c-statut"></div>
+    <p class="petit mut" style="margin-bottom:0">Pas de compte ou mot de passe oublié ?
+      <a href="https://www.marchespublics.gov.ma/index.php?page=entreprise.EntrepriseHome" target="_blank" rel="noopener">Créer un compte</a> ·
+      <a href="https://www.marchespublics.gov.ma/index.php?page=entreprise.EntrepriseMotPasseOublie" target="_blank" rel="noopener">Mot de passe oublié</a> ·
+      Assistance du portail : marchespublics@tgr.gov.ma. Le portail est ouvert tous les jours de 7h30 à minuit (heure du Maroc).</p>
+  </div>
+
+  <div class="carte" id="r-identite">
+    <h2>Identité de l'entreprise</h2>
+    <p class="mut petit" style="margin-top:0">Utilisée pour les formulaires de téléchargement des DCE.</p>
+    <div class="deux" id="i-champs"></div>
+    <div class="rangee"><button class="btn principal" id="i-enregistrer">Enregistrer</button></div>
+    <div class="statut" id="i-statut"></div>
+  </div>
+
+  <div class="carte" id="r-tache">
+    <h2>Veille automatique chaque jour</h2>
+    <p class="mut petit" style="margin-top:0">Windows lance la veille tout seul à l'heure choisie (l'ordinateur doit être allumé et la session ouverte). Choisissez une heure où le portail est ouvert : entre 8h et 23h, heure du Maroc.</p>
+    <div class="rangee">
+      <label class="rangee"><input type="checkbox" id="t-active"> Activée</label>
+      <label class="rangee">à <input type="time" id="t-heure" style="width:auto"></label>
+      <button class="btn principal" id="t-enregistrer">Enregistrer</button>
+    </div>
+    <div class="statut" id="t-statut"></div>
+  </div>
+
+  <div class="carte" id="r-mots">
+    <h2>Mots-clés</h2>
+    <p class="mut petit" style="margin-top:0">Un mot-clé ou une expression par ligne. Les accents et majuscules ne comptent pas. Les changements s'appliquent à la prochaine veille (ou cliquez « Ré-analyser »).</p>
+    <div id="m-blocs" class="pile"></div>
+    <div class="rangee" style="margin-top:12px"><button class="btn principal" id="m-enregistrer">Enregistrer les mots-clés</button></div>
+    <div class="statut" id="m-statut"></div>
+  </div>
+
+  <div class="carte">
+    <h2>Capacités de LAMEMO et des partenaires</h2>
+    <p class="mut petit" style="margin-top:0">Agréments, références, experts, chiffre d'affaires : ils permettent de savoir si LAMEMO remplit les conditions de chaque marché. Ces fiches se modifient dans le dossier ci-dessous (fichiers texte commentés).</p>
+    <div class="rangee"><button class="btn" id="ouvrir-capacites">Ouvrir le dossier des fiches capacités</button>
+      <button class="btn" id="ouvrir-sorties">Ouvrir le dossier des résultats</button></div>
+  </div>
+</section>
+
+<!-- ============================== AIDE ============================== -->
+<section id="aide" class="pile cache">
+  <h1>Comment utiliser la veille</h1>
+  <div class="carte">
+    <ol class="etapes">
+      <li><b>Premier usage : Réglages.</b> Renseignez l'identité de l'entreprise et le compte du portail (identifiant et mot de passe), puis cliquez « Tester la connexion ». Activez la veille automatique quotidienne.</li>
+      <li><b>Lancer la veille</b> depuis l'Accueil (ou laissez la veille automatique le faire chaque jour). Le portail n'est ouvert que de 7h30 à minuit, heure du Maroc.</li>
+      <li><b>Lire les résultats</b> dans « Marchés ». Les marchés sont classés en quatre catégories :
+        <ul>
+          <li><span class="badge" style="background:var(--c-prio)">Prioritaire</span> LAMEMO peut répondre seule, conditions vérifiées sur pièces.</li>
+          <li><span class="badge" style="background:var(--c-part)">Accessible avec partenaire</span> une compétence ou une condition manque : prévoir un groupement ou une sous-traitance.</li>
+          <li><span class="badge" style="background:var(--c-clar)">À clarifier</span> des conditions restent à vérifier (dossier non lu, exigences à confirmer).</li>
+          <li><span class="badge" style="background:var(--c-ecart)">À écarter</span> hors métier, délai trop court ou condition éliminatoire.</li>
+        </ul></li>
+      <li><b>Ouvrir la fiche</b> d'un marché : qui, quoi, où, quand, conditions avec la page du document citée, montage conseillé, prochaines actions et checklist.</li>
+      <li><b>DCE à récupérer :</b> si l'application n'a pas pu télécharger le dossier, ouvrez le lien « Portail », téléchargez le DCE, puis glissez les fichiers sur la ligne du marché (ou bouton « Déposer le DCE ») et cliquez « Ré-analyser les dossiers déposés ».</li>
+    </ol>
+    <p class="mut petit">L'application ne dépose aucune offre et ne contacte personne : elle propose, vous décidez. Une condition qui n'est pas écrite dans le dossier est toujours marquée « À vérifier ».</p>
+  </div>
+</section>
+</main>
+
+<div id="toast" role="status" aria-live="polite"><span id="toast-texte"></span><span id="toast-actions"></span></div>
+
+<script>
+"use strict";
+const JETON = document.querySelector('meta[name="jeton"]').content;
+const CATS = ["Prioritaire", "Accessible avec partenaire", "À clarifier", "À écarter"];
+const COUL = {"Prioritaire":"var(--c-prio)","Accessible avec partenaire":"var(--c-part)","À clarifier":"var(--c-clar)","À écarter":"var(--c-ecart)"};
+const CLS = {"Prioritaire":"prio","Accessible avec partenaire":"part","À clarifier":"clar","À écarter":"ecart"};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const badge = c => `<span class="badge" style="background:${COUL[c]||'#666'}">${esc(c)}</span>`;
+
+async function api(chemin, corps) {
+  const opts = corps === undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json","X-Jeton":JETON}, body:JSON.stringify(corps)};
+  const r = await fetch(chemin, opts);
+  let d = {};
+  try { d = await r.json(); } catch (e) { d = {erreur: "Réponse illisible de l'application."}; }
+  return d;
+}
+
+let minuterieToast;
+function toast(texte, actions = []) {
+  $("#toast-texte").textContent = texte;
+  const zone = $("#toast-actions"); zone.innerHTML = "";
+  actions.forEach(([lib, fn]) => { const b = document.createElement("button"); b.className = "btn petit"; b.textContent = lib; b.onclick = () => { fn(); $("#toast").style.display = "none"; }; zone.appendChild(b); });
+  $("#toast").style.display = "flex";
+  clearTimeout(minuterieToast);
+  minuterieToast = setTimeout(() => $("#toast").style.display = "none", actions.length ? 15000 : 5000);
+}
+function statut(el, texte, type) { el.innerHTML = texte ? `<span class="${type === "bad" ? "etiq bad" : type === "ok" ? "etiq ok" : "etiq warn"}">${esc(texte)}</span>` : ""; }
+
+/* ---------------- onglets ---------------- */
+function onglet() {
+  const nom = (location.hash || "#accueil").slice(1);
+  document.querySelectorAll("main > section").forEach(s => s.classList.toggle("cache", s.id !== nom));
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.dataset.onglet === nom));
+  if (nom === "marches") chargerMarches();
+  if (nom === "reglages") chargerReglages();
+}
+window.addEventListener("hashchange", onglet);
+
+/* ---------------- accueil ---------------- */
+let etat = null, enCoursAvant = false, minuterieEtat, dateConnue;
+function alerte(type, titre, texte, actions = "") {
+  return `<div class="alerte ${type}"><span class="ico">${type === "ok" ? "✓" : "!"}</span><div><b>${esc(titre)}</b>${texte ? `<span class="petit">${texte}</span>` : ""}</div>${actions ? `<div class="actions">${actions}</div>` : ""}</div>`;
+}
+function rendreAccueil(e) {
+  const a = [];
+  const p = e.portail;
+  if (p.etat === "ferme") a.push(alerte("warn", "Le portail des marchés publics est fermé en ce moment", esc(p.message)));
+  else if (p.etat === "injoignable") a.push(alerte("bad", "Portail injoignable", esc(p.message), `<button class="btn petit" onclick="verifierPortail()">Réessayer</button>`));
+  if (e.identite_manquante.length) a.push(alerte("warn", "Identité de l'entreprise incomplète", "À compléter : " + esc(e.identite_manquante.join(", ")) + ".", `<a class="btn petit" href="#reglages">Compléter</a>`));
+  const c = e.compte;
+  if (!c.login) a.push(alerte("warn", "Compte du portail non renseigné : les DCE ne peuvent pas être téléchargés",
+      "Le portail ne donne les dossiers de consultation qu'à un compte entreprise connecté. Renseignez-le dans Réglages (ou créez-le sur le portail).", `<a class="btn petit" href="#reglages">Renseigner</a>`));
+  else if (c.test === "refuse") a.push(alerte("bad", "Le portail a refusé l'identifiant ou le mot de passe", "Corrigez-les dans Réglages. L'application ne réessaie pas avec des identifiants refusés, pour ne pas bloquer le compte.", `<a class="btn petit" href="#reglages">Corriger</a>`));
+  else if (!c.auto) a.push(alerte("warn", "Téléchargement automatique des DCE désactivé", "Activez-le dans Réglages → Compte du portail.", `<a class="btn petit" href="#reglages">Activer</a>`));
+  if (e.tache.disponible && !e.tache.active) a.push(alerte("warn", "Veille automatique quotidienne désactivée", "", `<a class="btn petit" href="#reglages">Activer</a>`));
+  const ex = e.execution;
+  if (!ex.en_cours && ex.code !== null && ex.code !== 0 && ex.erreurs.length === 0) a.push(alerte("bad", "La dernière veille s'est arrêtée sur une erreur", "Voir « Détails techniques »."));
+  $("#alertes").innerHTML = a.join("");
+
+  // exécution
+  const zone = $("#execution");
+  zone.classList.toggle("cache", !(ex.en_cours || ex.lignes.length));
+  $("#lancer").disabled = $("#analyser").disabled = ex.en_cours;
+  $("#arreter").classList.toggle("cache", !ex.en_cours);
+  if (ex.en_cours) {
+    $("#exec-etape").textContent = `${ex.type} — ${ex.etape}`;
+    $("#exec-info").textContent = `démarrée à ${ex.debut} · ${ex.progression} %`;
+  } else if (ex.lignes.length) {
+    const ok = ex.code === 0;
+    $("#exec-etape").textContent = ok ? `${ex.type} terminée` : `${ex.type} interrompue`;
+    $("#exec-info").textContent = ex.fin ? `le ${ex.fin}` : "";
+  }
+  const barre = $("#exec-barre"); barre.style.width = ex.progression + "%";
+  barre.parentElement.setAttribute("aria-valuenow", ex.progression);
+  barre.style.background = (!ex.en_cours && ex.code !== 0 && ex.code !== null) ? "var(--bad)" : "var(--accent)";
+  const j = $("#journal"); const enBas = j.scrollTop + j.clientHeight >= j.scrollHeight - 10;
+  j.textContent = ex.lignes.join("\n"); if (enBas) j.scrollTop = j.scrollHeight;
+  if (enCoursAvant && !ex.en_cours) {
+    toast(ex.code === 0 ? "Veille terminée. Les résultats sont à jour." : "La veille s'est arrêtée.", ex.code === 0 ? [["Voir les marchés", () => location.hash = "#marches"]] : []);
+    marches = null;
+  }
+  enCoursAvant = ex.en_cours;
+
+  // résultats
+  const d = e.derniere || {};
+  if (d.date !== dateConnue) {          // nouveaux résultats (veille lancée ici ou par la tâche quotidienne)
+    if (dateConnue !== undefined) { marches = null; if (location.hash === "#marches") chargerMarches(); }
+    dateConnue = d.date;
+  }
+  $("#date-veille").textContent = d.date ? `— ${d.date}` : "— aucune veille pour l'instant";
+  const cats = d.categories || {};
+  $("#tuiles").innerHTML = CATS.map(cat => `<button class="tuile ${CLS[cat]}" data-cat="${esc(cat)}"><div class="n">${cats[cat] ?? 0}</div><div class="l">${esc(cat)}</div></button>`).join("");
+  document.querySelectorAll(".tuile").forEach(t => t.onclick = () => { filtres.cats = new Set([t.dataset.cat]); location.hash = "#marches"; });
+  const r = e.resume, s = d.stats || {};
+  $("#chiffres").innerHTML = [
+    ["Nouveaux aujourd'hui", r.nouveaux], ["Échéance dans 7 jours ou moins", r.proches], ["DCE à récupérer", r.dce_manquants],
+    ["Consultations lues", s.consultations_vues ?? "—"], ["Bons de commande lus", s.bdc_vus ?? "—"],
+  ].map(([l, n]) => `<div><b>${esc(n)}</b><span class="mut petit">${esc(l)}</span></div>`).join("");
+  $("#lien-synthese").classList.toggle("cache", !d.synthese);
+  if (d.synthese) $("#lien-synthese").href = "/sorties/" + encodeURIComponent(d.synthese);
+}
+async function rafraichir() {
+  clearTimeout(minuterieEtat);
+  try { etat = await api("/api/etat"); rendreAccueil(etat); }
+  catch (e) { $("#alertes").innerHTML = alerte("bad", "L'application ne répond plus", "La fenêtre « Veille LAMEMO » a peut-être été fermée. Relancez « Veille LAMEMO » depuis le bureau."); }
+  minuterieEtat = setTimeout(rafraichir, etat && etat.execution.en_cours ? 2000 : (etat && etat.portail.etat === "inconnu" ? 3000 : 20000));
+}
+async function lancer(type, forcer = false) {
+  const d = await api("/api/lancer", {type, forcer});
+  if (d.confirmer) { if (confirm(d.confirmer)) return lancer(type, true); return; }
+  if (d.erreur) return toast(d.erreur);
+  enCoursAvant = true; rafraichir();
+}
+async function verifierPortail() { await api("/api/portail", {}); setTimeout(rafraichir, 2500); }
+$("#lancer").onclick = () => lancer("veille");
+$("#analyser").onclick = () => lancer("analyser");
+$("#arreter").onclick = async () => { if (confirm("Arrêter la veille en cours ?")) { await api("/api/arreter", {}); rafraichir(); } };
+$("#ouvrir-excel").onclick = async () => { const d = await api("/api/ouvrir", {quoi:"excel"}); if (d.erreur) toast(d.erreur); };
+$("#ouvrir-capacites").onclick = () => api("/api/ouvrir", {quoi:"capacites"});
+$("#ouvrir-sorties").onclick = () => api("/api/ouvrir", {quoi:"sorties"});
+$("#quitter").onclick = async () => {
+  const msg = etat && etat.execution.en_cours ? "Une veille est en cours : quitter l'arrêtera. Quitter quand même ?" : "Fermer l'application Veille LAMEMO ?";
+  if (!confirm(msg)) return;
+  await api("/api/quitter", {});
+  document.body.innerHTML = '<main><div class="carte"><h1>Application fermée</h1><p class="mut">Pour la rouvrir : double-cliquez sur « Veille LAMEMO » sur le bureau.</p></div></main>';
+};
+
+/* ---------------- marchés ---------------- */
+let marches = null;
+const filtres = {cats: new Set(CATS.slice(0, 3)), q: "", nouveaux: false, proches: false, dce: false};
+async function chargerMarches() {
+  if (!marches) { marches = await api("/api/marches"); if (!Array.isArray(marches)) marches = []; }
+  rendreFiltres(); rendreMarches();
+}
+function rendreFiltres() {
+  const n = c => marches.filter(m => m.categorie === c).length;
+  $("#filtres-cat").innerHTML = CATS.map(c => `<button class="puce" data-cat="${esc(c)}" aria-pressed="${filtres.cats.has(c)}">${esc(c)} (${n(c)})</button>`).join("");
+  document.querySelectorAll("#filtres-cat .puce").forEach(b => b.onclick = () => {
+    filtres.cats.has(b.dataset.cat) ? filtres.cats.delete(b.dataset.cat) : filtres.cats.add(b.dataset.cat); rendreFiltres(); rendreMarches(); });
+}
+function etiquetteDce(m) {
+  const d = m.dce || "";
+  if (m.fichiers && m.fichiers.length) return `<span class="etiq ok">DCE déposé (${m.fichiers.length} fichier${m.fichiers.length > 1 ? "s" : ""})</span>`;
+  if (d.startsWith("récupération manuelle")) return `<span class="etiq warn">DCE à récupérer</span>`;
+  if (d.startsWith("téléchargé") || d.includes("téléchargées") || d.includes("téléchargés")) return `<span class="etiq ok">DCE téléchargé</span>`;
+  return d && d !== "—" ? `<span class="etiq">${esc(d)}</span>` : "";
+}
+function rendreMarches() {
+  const q = filtres.q.toLowerCase();
+  const liste = marches.filter(m => filtres.cats.has(m.categorie)
+    && (!q || [m.objet, m.acheteur, m.reference, m.lieu].join(" ").toLowerCase().includes(q))
+    && (!filtres.nouveaux || (m.nouveaute || "").startsWith("Nouveau"))
+    && (!filtres.proches || (m.jours !== null && m.jours <= 7))
+    && (!filtres.dce || ((m.dce || "").startsWith("récupération manuelle") && !(m.fichiers || []).length)));
+  $("#compte-marches").textContent = `${liste.length} marché${liste.length > 1 ? "s" : ""}`;
+  if (!marches.length) { $("#liste-marches").innerHTML = '<div class="liste-vide">Aucun résultat : lancez une veille depuis l\'Accueil.</div>'; return; }
+  if (!liste.length) { $("#liste-marches").innerHTML = '<div class="liste-vide">Aucun marché ne correspond à ces filtres.</div>'; return; }
+  $("#liste-marches").innerHTML = liste.map(m => {
+    const urgent = m.jours !== null && m.jours <= 7;
+    return `<div class="marche" data-cle="${esc(m.cle)}">
+      <div>${badge(m.categorie)}<div class="petit mut" style="margin-top:6px">Pertinence ${esc(m.pertinence)}/100</div></div>
+      <div>
+        <a class="objet" href="/sorties/${esc(m.fiche)}" target="_blank" rel="noopener">${esc(m.objet)}</a>
+        <div class="petit mut">${esc(m.acheteur)}${m.lieu ? " · " + esc(m.lieu) : ""} · Réf. ${esc(m.reference)}${m.estimation ? " · Estimation " + esc(m.estimation) : ""}</div>
+        <div>${m.nouveaute ? `<span class="etiq ok">${esc(m.nouveaute.slice(0, 60))}</span>` : ""}${etiquetteDce(m)}
+          <span class="etiq">Conditions : ${esc(m.conditions)}</span><span class="etiq">Charge : ${esc(m.charge)}</span></div>
+        ${m.motifs && m.motifs.length ? `<div class="petit mut" style="margin-top:4px">${esc(m.motifs[0])}</div>` : ""}
+      </div>
+      <div class="ech"><span class="petit mut">Date limite</span><b>${esc(m.date_limite)}</b><span class="${urgent ? "etiq bad" : "petit mut"}">${m.jours !== null ? (m.jours <= 0 ? "aujourd'hui" : "dans " + m.jours + " j") : ""}</span></div>
+      <div class="acts">
+        <a class="btn petit" href="/sorties/${esc(m.fiche)}" target="_blank" rel="noopener">Fiche</a>
+        ${m.url ? `<a class="btn petit" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">Portail ↗</a>` : ""}
+        <button class="btn petit" data-deposer="${esc(m.cle)}">Déposer le DCE</button>
+        <button class="btn lien petit" data-dossier="${esc(m.cle)}">Ouvrir le dossier</button>
+      </div></div>`;
+  }).join("");
+  document.querySelectorAll("[data-deposer]").forEach(b => b.onclick = () => { cleDepot = b.dataset.deposer; $("#choix-fichiers").value = ""; $("#choix-fichiers").click(); });
+  document.querySelectorAll("[data-dossier]").forEach(b => b.onclick = async () => { const d = await api("/api/ouvrir", {quoi:"dossier", cle:b.dataset.dossier}); if (d.erreur) toast(d.erreur); });
+  document.querySelectorAll(".marche").forEach(ligne => {
+    ligne.ondragover = ev => { ev.preventDefault(); ligne.classList.add("survol"); };
+    ligne.ondragleave = () => ligne.classList.remove("survol");
+    ligne.ondrop = ev => { ev.preventDefault(); ligne.classList.remove("survol"); deposer(ligne.dataset.cle, [...ev.dataTransfer.files]); };
+  });
+}
+let cleDepot = null;
+$("#choix-fichiers").onchange = ev => { if (cleDepot) deposer(cleDepot, [...ev.target.files]); };
+async function deposer(cle, fichiers) {
+  if (!fichiers.length) return;
+  let ok = 0, derniers = null;
+  for (const f of fichiers) {
+    toast(`Envoi de ${f.name}…`);
+    try {
+      const r = await fetch(`/api/deposer?cle=${encodeURIComponent(cle)}&nom=${encodeURIComponent(f.name)}`, {method:"POST", headers:{"X-Jeton":JETON}, body:f});
+      const d = await r.json();
+      if (d.erreur) { toast(d.erreur); return; }
+      ok++; derniers = d.fichiers;
+    } catch (e) { toast(`Échec de l'envoi de ${f.name}.`); return; }
+  }
+  const m = marches.find(x => x.cle === cle); if (m && derniers) m.fichiers = derniers;
+  rendreMarches();
+  toast(`${ok} fichier${ok > 1 ? "s" : ""} déposé${ok > 1 ? "s" : ""}. Lancez l'analyse pour mettre la fiche à jour.`, [["Ré-analyser maintenant", () => { location.hash = "#accueil"; lancer("analyser"); }]]);
+}
+$("#recherche").oninput = e => { filtres.q = e.target.value; rendreMarches(); };
+[["#f-nouveaux","nouveaux"],["#f-proches","proches"],["#f-dce","dce"]].forEach(([id, k]) => $(id).onclick = () => {
+  filtres[k] = !filtres[k]; $(id).setAttribute("aria-pressed", filtres[k]); rendreMarches(); });
+
+/* ---------------- réglages ---------------- */
+let reglages = null, minuterieTest;
+async function chargerReglages() {
+  reglages = await api("/api/reglages");
+  $("#i-champs").innerHTML = reglages.identite.map(c => `<label class="champ">${esc(c.libelle)}<input type="${c.cle === "email" ? "email" : "text"}" data-ident="${esc(c.cle)}" value="${esc(c.valeur)}" ${c.cle === "ice" ? 'inputmode="numeric" maxlength="15"' : ""}></label>`).join("");
+  const c = reglages.compte;
+  $("#c-login").value = c.login;
+  $("#c-mdp").value = ""; $("#c-mdp").placeholder = c.mot_de_passe_enregistre ? "•••••••• (enregistré — laisser vide pour le garder)" : "";
+  $("#c-auto").checked = c.auto;
+  afficherCompte(c, reglages.test_compte);
+  const t = reglages.tache;
+  $("#t-active").checked = t.active; $("#t-heure").value = t.heure || "09:00";
+  $("#t-active").disabled = $("#t-heure").disabled = $("#t-enregistrer").disabled = !t.disponible;
+  statut($("#t-statut"), !t.disponible ? "Disponible uniquement sous Windows." : t.active ? `Activée : chaque jour à ${t.heure}.` : "Désactivée.", t.active ? "ok" : "warn");
+  const mc = reglages.mots_cles;
+  $("#m-blocs").innerHTML =
+    `<details open><summary><b>Domaines surveillés</b></summary><div class="grille" style="margin-top:10px">` +
+    mc.domaines.map(d => `<label class="champ">${esc(d.libelle)} <span class="mut">(${d.mots.length})</span><textarea data-domaine="${esc(d.cle)}">${esc(d.mots.join("\n"))}</textarea></label>`).join("") +
+    `</div></details><details><summary><b>Règles de tri</b></summary><div class="grille" style="margin-top:10px">` +
+    mc.listes.map(l => `<label class="champ">${esc(l.libelle)}<textarea data-liste="${esc(l.cle)}">${esc(l.mots.join("\n"))}</textarea></label>`).join("") +
+    `</div></details>`;
+}
+function afficherCompte(c, test) {
+  let texte = "", type = "warn";
+  if (test && test.en_cours) texte = "Test de connexion en cours…";
+  else if (test && test.message) { texte = test.message; type = /réussie/.test(test.message) ? "ok" : "bad"; }
+  else if (!c.login) texte = "Aucun compte renseigné.";
+  else if (c.test === "ok") { texte = `Connexion vérifiée le ${c.date_test}.`; type = "ok"; }
+  else if (c.test === "refuse") { texte = `Identifiants refusés par le portail le ${c.date_test}.`; type = "bad"; }
+  else texte = "Compte enregistré, connexion pas encore testée.";
+  statut($("#c-statut"), texte, type);
+}
+$("#i-enregistrer").onclick = async () => {
+  const corps = {}; document.querySelectorAll("[data-ident]").forEach(i => corps[i.dataset.ident] = i.value);
+  const d = await api("/api/identite", corps);
+  if (d.erreur) return statut($("#i-statut"), d.erreur, "bad");
+  statut($("#i-statut"), d.manque.length ? "Enregistré. Encore à compléter : " + d.manque.join(", ") : "Enregistré.", d.manque.length ? "warn" : "ok");
+  rafraichir();
+};
+$("#c-enregistrer").onclick = async () => {
+  const d = await api("/api/compte", {login: $("#c-login").value, mot_de_passe: $("#c-mdp").value, auto: $("#c-auto").checked});
+  if (d.erreur) return statut($("#c-statut"), d.erreur, "bad");
+  $("#c-mdp").value = ""; $("#c-mdp").placeholder = d.compte.mot_de_passe_enregistre ? "•••••••• (enregistré — laisser vide pour le garder)" : "";
+  if ($("#c-auto").checked && !d.compte.auto) toast("Téléchargement automatique non activé : renseignez d'abord l'identifiant et le mot de passe.");
+  afficherCompte(d.compte, null); rafraichir();
+};
+$("#c-tester").onclick = async () => {
+  if ($("#c-mdp").value) return statut($("#c-statut"), "Cliquez d'abord sur « Enregistrer ».", "warn");
+  const d = await api("/api/tester-compte", {});
+  if (d.erreur) return statut($("#c-statut"), d.erreur, "bad");
+  $("#c-tester").disabled = true;
+  const suivre = async () => {
+    const t = await api("/api/test-compte");
+    afficherCompte(t.compte, t);
+    if (t.en_cours) minuterieTest = setTimeout(suivre, 1500); else { $("#c-tester").disabled = false; rafraichir(); }
+  };
+  suivre();
+};
+$("#t-enregistrer").onclick = async () => {
+  const d = await api("/api/tache", {active: $("#t-active").checked, heure: $("#t-heure").value});
+  if (d.erreur) return statut($("#t-statut"), d.erreur, "bad");
+  statut($("#t-statut"), d.tache.active ? `Activée : chaque jour à ${d.tache.heure}.` : "Désactivée.", d.tache.active ? "ok" : "warn");
+  rafraichir();
+};
+$("#m-enregistrer").onclick = async () => {
+  const lignes = t => t.value.split("\n").map(s => s.trim()).filter(Boolean);
+  const corps = {
+    domaines: [...document.querySelectorAll("[data-domaine]")].map(t => ({cle: t.dataset.domaine, mots: lignes(t)})),
+    listes: [...document.querySelectorAll("[data-liste]")].map(t => ({cle: t.dataset.liste, mots: lignes(t)})),
+  };
+  if (corps.domaines.some(d => !d.mots.length)) return statut($("#m-statut"), "Chaque domaine doit garder au moins un mot-clé.", "bad");
+  const d = await api("/api/mots-cles", corps);
+  if (d.erreur) return statut($("#m-statut"), d.erreur, "bad");
+  statut($("#m-statut"), "Mots-clés enregistrés. Ils s'appliqueront à la prochaine veille.", "ok");
+  toast("Mots-clés enregistrés.", [["Ré-analyser maintenant", () => { location.hash = "#accueil"; lancer("analyser"); }]]);
+};
+
+onglet();
+rafraichir();
+</script>
+</body>
+</html>

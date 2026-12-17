@@ -37,6 +37,33 @@ URL_BDC_DETAIL = BASE + "/bdc/entreprise/consultation/show/{id}"
 R = "ctl0$CONTENU_PAGE$resultSearch$"
 F = "ctl0$CONTENU_PAGE$EntrepriseFormulaireDemande$"
 ID_RESUME = "ctl0_CONTENU_PAGE_idEntrepriseConsultationSummary_"
+HORAIRES = "tous les jours de 7h30 à minuit (heure du Maroc)"
+MESSAGE_FERME = f"Portail des marchés publics fermé : il n'est accessible que {HORAIRES}. Relancez la veille dans ce créneau."
+
+
+class PortailFerme(RuntimeError):
+    """Le portail affiche sa page de fermeture (hors des heures d'ouverture)."""
+
+
+def _page_de_fermeture(r: requests.Response) -> bool:
+    if r.status_code != 503:
+        return False
+    t = r.content[:20000].decode("utf-8", "ignore").lower()
+    return "accessible quotidiennement" in t or "temporairement indisponible" in t
+
+
+def verifier_portail(timeout: int = 20) -> tuple[str, str]:
+    """État du portail : (« ouvert » | « ferme » | « injoignable », message)."""
+    try:
+        r = requests.get(INDEX + "?page=entreprise.EntrepriseHome", timeout=timeout,
+                         headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) VeilleMarches/1.0"})
+    except requests.RequestException as e:
+        return "injoignable", f"Portail injoignable ({type(e).__name__}). Vérifiez la connexion Internet."
+    if _page_de_fermeture(r):
+        return "ferme", MESSAGE_FERME
+    if r.status_code == 200:
+        return "ouvert", f"Portail ouvert ({HORAIRES})."
+    return "injoignable", f"Le portail répond avec une erreur (HTTP {r.status_code})."
 
 
 @dataclass
@@ -83,21 +110,25 @@ class Portail:
         })
         self._derniere = 0.0
         self.connecte = False
+        self.refus = ""                 # message de refus de connexion : on ne réessaie pas (risque de blocage du compte)
 
     # ------------------------------------------------------------ connexion (compte entreprise)
     def connexion(self) -> tuple[bool, str]:
-        """Connexion avec les identifiants saisis par l'utilisateur dans config/identifiants_portail.yaml
-        (ou variables d'environnement VEILLE_PORTAIL_LOGIN / VEILLE_PORTAIL_MOT_DE_PASSE)."""
-        import os
-        from .util import CONFIG, charger_yaml
-        ident = {}
-        fichier = CONFIG / "identifiants_portail.yaml"
-        if fichier.exists():
-            ident = charger_yaml(fichier) or {}
-        login = os.environ.get("VEILLE_PORTAIL_LOGIN") or ident.get("login")
-        mdp = os.environ.get("VEILLE_PORTAIL_MOT_DE_PASSE") or ident.get("mot_de_passe")
+        """Connexion avec les identifiants saisis par l'utilisateur (Réglages de l'application, enregistrés dans
+        config/identifiants_portail.yaml, ou variables d'environnement VEILLE_PORTAIL_LOGIN / VEILLE_PORTAIL_MOT_DE_PASSE).
+
+        Des identifiants déjà refusés ne sont jamais renvoyés au portail : trop d'essais bloqueraient le compte."""
+        from .util import charger_identifiants, enregistrer_etat_connexion, etat_connexion
+        if self.refus:
+            return False, self.refus
+        login, mdp = charger_identifiants()
         if not login or not mdp:
-            return False, "Identifiants du compte portail absents (config/identifiants_portail.yaml) : récupération manuelle."
+            return False, "Compte du portail non renseigné (Réglages → Compte du portail) : récupération manuelle."
+        etat = etat_connexion(login, mdp)
+        if etat.get("resultat") == "refuse":
+            self.refus = (f"Ces identifiants ont déjà été refusés par le portail le {etat.get('date', '?')} : corrigez-les dans "
+                          "Réglages → Compte du portail. Aucun nouvel essai n'est fait (risque de blocage du compte).")
+            return False, self.refus
         url = self.index + "?page=entreprise.EntrepriseHome"
         html, soupe = self._page(self._req("GET", url))
         data = self._formulaire(html, soupe)
@@ -106,7 +137,10 @@ class Portail:
         data["PRADO_POSTBACK_TARGET"] = "ctl0$CONTENU_PAGE$authentificationButton"
         html, soupe = self._page(self._req("POST", url, data=data, headers={"Referer": url}))
         if "ctl0$CONTENU_PAGE$authentificationButton" in html:
-            return False, "Connexion au portail refusée (identifiants à vérifier) : récupération manuelle."
+            enregistrer_etat_connexion(login, mdp, "refuse")
+            self.refus = "Connexion au portail refusée : identifiant ou mot de passe erroné (Réglages → Compte du portail)."
+            return False, self.refus
+        enregistrer_etat_connexion(login, mdp, "ok")
         self.connecte = True
         log.info("Connecté au compte entreprise du portail.")
         return True, ""
@@ -124,6 +158,8 @@ class Portail:
             self._attendre()
             try:
                 r = self.s.request(methode, url, **kw)
+                if _page_de_fermeture(r):
+                    raise PortailFerme(MESSAGE_FERME)
                 if r.status_code in (429, 502, 503, 504):
                     raise requests.HTTPError(f"HTTP {r.status_code}")
                 return r

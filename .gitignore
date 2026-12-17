@@ -4,3 +4,4 @@ donnees/
 sorties/
 config/identifiants_portail.yaml
 config/identite_entreprise.yaml
+.claude/

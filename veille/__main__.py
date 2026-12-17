@@ -3,6 +3,7 @@
   veille    (défaut) collecte sur le portail, télécharge, analyse, classe, exporte.
   analyser  sans connexion : ré-analyse les dossiers locaux (ex. après dépôt manuel d'un DCE) et régénère les sorties.
   hebdo     régénère le récapitulatif hebdomadaire.
+  interface application à fenêtre (navigateur) : tableau de bord, marchés, dépôt des DCE, réglages.
   identite  saisir ou modifier l'identité de l'entreprise (raison sociale, ICE, IF, RC, e-mail).
 """
 from __future__ import annotations
@@ -18,7 +19,7 @@ from . import capacites as cap
 from . import documents as docs
 from . import export, extraction, sites
 from .classement import ECARTER, MotsCles, actions, checklist, classer, initialiser_libelles, pertinence, pertinence_lib
-from .portail_ma import Avis, Portail
+from .portail_ma import Avis, Portail, PortailFerme
 from .store import Base
 from .util import (CONFIG, DONNEES, RACINE, SORTIES, charger_identite, charger_parametres, charger_yaml, configurer_journal,
                    empreinte, identite_manquante, log, nom_fichier_sur, saisir_identite)
@@ -71,19 +72,35 @@ def collecter(base: Base, params: dict, mc: MotsCles, args, debut: datetime, sta
         if suivre:
             stats["retenus"] = stats.get("retenus", 0) + 1
 
+    def portail_ferme(e: Exception):
+        stats["portail_ferme"] = str(e)
+        log.error("%s Les marchés déjà connus restent dans les résultats ; les sites des acheteurs sont consultés.", e)
+
     log.info("1/4 Collecte des consultations en cours…")
-    for avis in portail.consultations_en_cours(max_pages):
-        stats["consultations_vues"] = stats.get("consultations_vues", 0) + 1
-        traiter(avis, portail.detail_consultation)
-        if stats["consultations_vues"] % 200 == 0:
-            base.valider()
+    try:
+        for avis in portail.consultations_en_cours(max_pages):
+            stats["consultations_vues"] = stats.get("consultations_vues", 0) + 1
+            traiter(avis, portail.detail_consultation)
+            if stats["consultations_vues"] % 200 == 0:
+                base.valider()
+    except PortailFerme as e:
+        portail_ferme(e)
+    except Exception as e:
+        stats["erreur_portail"] = str(e)
+        log.error("Collecte des consultations interrompue : %s", e)
     base.valider()
-    if pconf.get("bons_de_commande", True) and not args.sans_bdc:
+    if pconf.get("bons_de_commande", True) and not args.sans_bdc and not stats.get("portail_ferme"):
         log.info("    Collecte des bons de commande…")
-        for avis in portail.bons_de_commande(pconf.get("categories_bons_de_commande", ["services"]),
-                                             args.max_pages or pconf.get("max_pages_bons_de_commande", 40)):
-            stats["bdc_vus"] = stats.get("bdc_vus", 0) + 1
-            traiter(avis, portail.detail_bdc)
+        try:
+            for avis in portail.bons_de_commande(pconf.get("categories_bons_de_commande", ["services"]),
+                                                 args.max_pages or pconf.get("max_pages_bons_de_commande", 40)):
+                stats["bdc_vus"] = stats.get("bdc_vus", 0) + 1
+                traiter(avis, portail.detail_bdc)
+        except PortailFerme as e:
+            portail_ferme(e)
+        except Exception as e:
+            stats["erreur_portail"] = str(e)
+            log.error("Collecte des bons de commande interrompue : %s", e)
         base.valider()
 
     chemin_src = CONFIG / "sources_acheteurs.yaml"
@@ -131,48 +148,63 @@ def collecter(base: Base, params: dict, mc: MotsCles, args, debut: datetime, sta
         lisezmoi = dossier / "_LISEZMOI.txt"
         if not lisezmoi.exists():
             lisezmoi.write_text("Déposez ici les fichiers du dossier de consultation (ZIP, PDF, DOCX) téléchargés depuis le portail,\n"
-                                f"puis lancez « Analyser_dossiers.cmd ».\nPortail : {a['url']}\n", encoding="utf-8")
+                                f"puis, dans l'application Veille LAMEMO, cliquez « Ré-analyser les dossiers déposés ».\nPortail : {a['url']}\n", encoding="utf-8")
         avis = Avis(**{k: a[k] for k in ("cle", "source", "reference", "objet", "acheteur", "procedure", "categorie", "lieu",
                                          "estimation", "caution", "url", "ref_consultation", "org")}, detail=a["detail"])
         fichiers_presents = [p for p in dossier.iterdir() if p.is_file() and not p.name.startswith("_")]
-        if a["source"] == "SITE":
-            if fichiers_presents or args.sans_telechargement:
-                continue
-            statut, fichiers, message = sites.telecharger_documents(portail, avis, dossier)
-            base.maj(a["cle"], statut_dce={"ok": f"documents téléchargés le {debut:%d/%m/%Y} (site de l'acheteur)", "aucun": "aucun document lié — voir la page de l'acheteur"}.get(statut, "récupération manuelle"),
-                     message_dce=message)
+        sur_portail = a["source"] in ("AO", "BDC") and not a["detail"].get("base")
+        if sur_portail and stats.get("portail_ferme"):
             continue
-        if a["source"] == "AO":
-            libelle = a["detail"].get("dce_libelle", "")
-            if not a["detail"].get("dce_disponible"):
-                base.maj(a["cle"], statut_dce="aucun DCE publié sur le portail")
-                continue
-            deja = row["dce_libelle_telecharge"]
-            if deja and deja == libelle and fichiers_presents:
-                continue
-            if deja and deja != libelle:
-                base.evenement(a["cle"], "modification", f"Dossier de consultation modifié sur le portail : « {deja} » → « {libelle} »", debut)
-            if args.sans_telechargement:
-                continue
-            plateforme = Portail(params, base=a["detail"]["base"], nom=a["detail"].get("plateforme", "")) if a["detail"].get("base") else portail
-            statut, fichiers, message = plateforme.telecharger_dce(avis, dossier, identite)
-            if statut == "ok":
-                base.maj(a["cle"], statut_dce=f"téléchargé le {debut:%d/%m/%Y}", dce_libelle_telecharge=libelle, message_dce=message)
-                stats["dce_telecharges"] = stats.get("dce_telecharges", 0) + 1
-            elif fichiers_presents:
-                base.maj(a["cle"], statut_dce="déposé manuellement" + (" — le portail signale une nouvelle version" if deja and deja != libelle else ""),
-                         message_dce=message)
-            else:
-                base.maj(a["cle"], statut_dce="récupération manuelle" + (" (échec du téléchargement automatique)" if statut == "echec" else ""),
-                         message_dce=message)
-                stats["dce_manuels"] = stats.get("dce_manuels", 0) + 1
-        else:
-            if fichiers_presents or args.sans_telechargement:
-                continue
-            statut, fichiers, message = portail.telecharger_pieces_bdc(avis, dossier)
-            base.maj(a["cle"], statut_dce={"ok": f"pièces jointes téléchargées le {debut:%d/%m/%Y}", "aucun": "aucune pièce jointe publiée"}.get(statut, "récupération manuelle"),
-                     message_dce=message)
+        try:
+            _telecharger(a, row, avis, dossier, fichiers_presents, portail, params, identite, base, args, debut, stats)
+        except PortailFerme as e:
+            portail_ferme(e)
+        except Exception as e:
+            log.warning("Téléchargement impossible pour %s : %s", a["cle"], e)
+            if not fichiers_presents:
+                base.maj(a["cle"], statut_dce="récupération manuelle (échec du téléchargement automatique)", message_dce=str(e)[:300])
     base.valider()
+
+
+def _telecharger(a, row, avis, dossier, fichiers_presents, portail, params, identite, base, args, debut, stats):
+    """Téléchargement du dossier d'un marché selon sa source (site acheteur, portail, bon de commande)."""
+    if a["source"] == "SITE":
+        if fichiers_presents or args.sans_telechargement:
+            return
+        statut, fichiers, message = sites.telecharger_documents(portail, avis, dossier)
+        base.maj(a["cle"], statut_dce={"ok": f"documents téléchargés le {debut:%d/%m/%Y} (site de l'acheteur)", "aucun": "aucun document lié — voir la page de l'acheteur"}.get(statut, "récupération manuelle"),
+                 message_dce=message)
+        return
+    if a["source"] == "AO":
+        libelle = a["detail"].get("dce_libelle", "")
+        if not a["detail"].get("dce_disponible"):
+            base.maj(a["cle"], statut_dce="aucun DCE publié sur le portail")
+            return
+        deja = row["dce_libelle_telecharge"]
+        if deja and deja == libelle and fichiers_presents:
+            return
+        if deja and deja != libelle:
+            base.evenement(a["cle"], "modification", f"Dossier de consultation modifié sur le portail : « {deja} » → « {libelle} »", debut)
+        if args.sans_telechargement:
+            return
+        plateforme = Portail(params, base=a["detail"]["base"], nom=a["detail"].get("plateforme", "")) if a["detail"].get("base") else portail
+        statut, fichiers, message = plateforme.telecharger_dce(avis, dossier, identite)
+        if statut == "ok":
+            base.maj(a["cle"], statut_dce=f"téléchargé le {debut:%d/%m/%Y}", dce_libelle_telecharge=libelle, message_dce=message)
+            stats["dce_telecharges"] = stats.get("dce_telecharges", 0) + 1
+        elif fichiers_presents:
+            base.maj(a["cle"], statut_dce="déposé manuellement" + (" — le portail signale une nouvelle version" if deja and deja != libelle else ""),
+                     message_dce=message)
+        else:
+            base.maj(a["cle"], statut_dce="récupération manuelle" + (" (échec du téléchargement automatique)" if statut == "echec" else ""),
+                     message_dce=message)
+            stats["dce_manuels"] = stats.get("dce_manuels", 0) + 1
+    else:
+        if fichiers_presents or args.sans_telechargement:
+            return
+        statut, fichiers, message = portail.telecharger_pieces_bdc(avis, dossier)
+        base.maj(a["cle"], statut_dce={"ok": f"pièces jointes téléchargées le {debut:%d/%m/%Y}", "aucun": "aucune pièce jointe publiée"}.get(statut, "récupération manuelle"),
+                 message_dce=message)
 
 
 def analyser_et_exporter(base: Base, params: dict, mc: MotsCles, debut: datetime, stats: dict, hebdo: bool) -> str:
@@ -251,6 +283,7 @@ def analyser_et_exporter(base: Base, params: dict, mc: MotsCles, debut: datetime
     stats["retenus"] = len(resultats)
     texte = export.synthese_quotidienne(resultats, evenements, stats, params, synthese)
     export.index(resultats, SORTIES / "index.html", nom_xlsx, synthese)
+    export.donnees_application(resultats, stats, debut, nom_xlsx, synthese, SORTIES)
     if hebdo or debut.weekday() == params.get("synthese", {}).get("jour_recap_hebdomadaire", 0):
         recap = SORTIES / f"recap_hebdo_{debut:%Y-S%V}.html"
         export.recap_hebdomadaire(base, resultats, recap)
@@ -261,7 +294,7 @@ def analyser_et_exporter(base: Base, params: dict, mc: MotsCles, debut: datetime
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="veille", description="Veille des marchés publics marocains pour LAMEMO")
-    ap.add_argument("commande", nargs="?", default="veille", choices=["veille", "analyser", "hebdo", "identite"])
+    ap.add_argument("commande", nargs="?", default="veille", choices=["veille", "analyser", "hebdo", "identite", "interface"])
     ap.add_argument("--max-pages", type=int, default=None, help="limiter le nombre de pages parcourues (essai)")
     ap.add_argument("--sans-bdc", action="store_true", help="ne pas parcourir les bons de commande")
     ap.add_argument("--sans-sites", action="store_true", help="ne pas parcourir les sites des acheteurs")
@@ -269,6 +302,9 @@ def main(argv=None):
     ap.add_argument("--verbeux", action="store_true")
     args = ap.parse_args(argv)
 
+    if args.commande == "interface":
+        from .interface import demarrer
+        return demarrer()
     if args.commande == "identite":
         saisir_identite()
         return 0
@@ -279,7 +315,7 @@ def main(argv=None):
             if input("La saisir maintenant ? (o/n) ").strip().lower().startswith("o"):
                 saisir_identite()
         else:
-            print("Identité de l'entreprise à compléter : lancez Configurer_identite.cmd (" + ", ".join(manque) + ").")
+            print("Identité de l'entreprise à compléter : ouvrez l'application Veille LAMEMO → Réglages (" + ", ".join(manque) + ").")
     debut = datetime.now().replace(microsecond=0)
     configurer_journal(DONNEES / "journaux" / f"veille_{debut:%Y-%m-%d}.log", args.verbeux)
     params = charger_parametres()

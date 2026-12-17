@@ -193,6 +193,13 @@ def _valide(cle: str, valeur: str) -> str | None:
     return None
 
 
+def enregistrer_identite(ident: dict) -> None:
+    with open(FICHIER_IDENTITE, "w", encoding="utf-8") as f:
+        f.write("# Identité de l'entreprise — fichier local, jamais publié (exclu de git).\n"
+                "# Modifier : application Veille LAMEMO → Réglages → Identité de l'entreprise.\n")
+        yaml.safe_dump(ident, f, allow_unicode=True, sort_keys=False)
+
+
 def saisir_identite() -> dict:
     """Demande à l'utilisateur l'identité de son entreprise et l'enregistre localement."""
     ident = charger_identite()
@@ -208,10 +215,47 @@ def saisir_identite() -> dict:
                 continue
             ident[cle] = v
             break
-    with open(FICHIER_IDENTITE, "w", encoding="utf-8") as f:
-        f.write("# Identité de l'entreprise — fichier local, jamais publié (exclu de git).\n"
-                "# Modifier : Configurer_identite.cmd\n")
-        yaml.safe_dump(ident, f, allow_unicode=True, sort_keys=False)
+    enregistrer_identite(ident)
     manque = identite_manquante(ident)
     print("\nEnregistré." + (" Encore à compléter : " + ", ".join(manque) if manque else ""))
     return ident
+
+
+# ---------------------------------------------------------------- compte du portail (local, non publié)
+
+FICHIER_IDENTIFIANTS = CONFIG / "identifiants_portail.yaml"
+FICHIER_ETAT_CONNEXION = DONNEES / "etat_connexion.json"
+
+
+def charger_identifiants() -> tuple[str, str]:
+    import os
+    ident = (charger_yaml(FICHIER_IDENTIFIANTS) or {}) if FICHIER_IDENTIFIANTS.exists() else {}
+    login = os.environ.get("VEILLE_PORTAIL_LOGIN") or str(ident.get("login") or "")
+    mdp = os.environ.get("VEILLE_PORTAIL_MOT_DE_PASSE") or str(ident.get("mot_de_passe") or "")
+    return login.strip(), mdp
+
+
+def enregistrer_identifiants(login: str, mot_de_passe: str) -> None:
+    with open(FICHIER_IDENTIFIANTS, "w", encoding="utf-8") as f:
+        f.write("# Compte entreprise du portail marchespublics.gov.ma — fichier local, jamais publié (exclu de git).\n"
+                "# Modifier : application Veille LAMEMO → Réglages → Compte du portail.\n")
+        yaml.safe_dump({"login": login, "mot_de_passe": mot_de_passe}, f, allow_unicode=True, sort_keys=False)
+
+
+def _empreinte_identifiants(login: str, mdp: str) -> str:
+    return hashlib.sha256(f"{login}|{mdp}".encode("utf-8")).hexdigest()
+
+
+def etat_connexion(login: str, mdp: str) -> dict:
+    """Dernier résultat de connexion pour CES identifiants (vide s'ils n'ont jamais été essayés)."""
+    try:
+        etat = json.loads(FICHIER_ETAT_CONNEXION.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return etat if etat.get("empreinte") == _empreinte_identifiants(login, mdp) else {}
+
+
+def enregistrer_etat_connexion(login: str, mdp: str, resultat: str) -> None:
+    FICHIER_ETAT_CONNEXION.parent.mkdir(parents=True, exist_ok=True)
+    FICHIER_ETAT_CONNEXION.write_text(json.dumps({"empreinte": _empreinte_identifiants(login, mdp), "resultat": resultat,
+                                                  "date": datetime.now().strftime("%d/%m/%Y %H:%M")}), encoding="utf-8")

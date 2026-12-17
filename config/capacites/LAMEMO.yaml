@@ -15,7 +15,7 @@ actif: true
 # Passez à true une fois la fiche complète et vérifiée : un agrément absent de la liste sera alors
 # considéré comme NON détenu (condition éliminatoire). Tant que false, il est signalé « à vérifier ».
 fiche_complete: false
-# Identité (ICE, IF, RC, e-mail) : saisie via Configurer_identite.cmd, stockée hors de ce fichier.
+# Identité (ICE, IF, RC, e-mail) : saisie dans l'application (Réglages → Identité de l'entreprise), stockée hors de ce fichier.
 est_pme: null                  # true / false / null (inconnu) — utile pour les marchés réservés aux TPE/PME
 
 # Domaines : utilisez les clés de config/mots_cles.yaml

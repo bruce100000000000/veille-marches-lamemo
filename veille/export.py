@@ -139,7 +139,7 @@ def manques_capacites(entites: list[dict]) -> list[list]:
     for ent in entites:
         nom = ent["entite"]
         for champ in ent.get("_identite_manquante") or []:
-            lignes.append([nom, f"Identité : {champ}", "à saisir (Configurer_identite.cmd)"])
+            lignes.append([nom, f"Identité : {champ}", "à saisir (application → Réglages → Identité)"])
         for a in ent.get("agrements") or []:
             if not str(a.get("statut", "")).startswith("document"):
                 lignes.append([nom, f"Agrément {a.get('code')} {a.get('intitule', '')}", a.get("statut")])
@@ -185,6 +185,8 @@ blockquote{margin:4px 0;padding:4px 10px;border-left:3px solid var(--line);color
 .bloq{color:#b3261e;font-weight:600} .ok{color:#1e7d3a} .warn{color:#9a6a00}
 ul{margin:4px 0 4px 20px;padding:0} input{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
 .wrap{overflow-x:auto}
+.alerte{background:#fdf3e1;color:#7a4b00;border:1px solid #e7c98f;border-radius:8px;padding:8px 12px;font-weight:600}
+@media (prefers-color-scheme:dark){.alerte{background:#3a2a10;color:#f3cf8a;border-color:#6b5022}}
 """
 
 
@@ -308,6 +310,28 @@ document.querySelectorAll('.f').forEach(x=>x.onchange=app);document.getElementBy
     chemin.write_text(_page("Veille LAMEMO", corps), encoding="utf-8")
 
 
+def donnees_application(resultats: list[dict], stats: dict, debut: datetime, fichier_excel: Path, synthese: Path,
+                        dossier: Path) -> None:
+    """Données lues par l'application (python -m veille interface)."""
+    lignes = []
+    for r in sorted(resultats, key=lambda r: (ORDRE_CATEGORIES.index(r["classement"]["categorie"]), -r["pertinence"]["score"])):
+        a, c = r["avis"], r["classement"]
+        lignes.append({
+            "cle": a["cle"], "categorie": c["categorie"], "pertinence": r["pertinence"]["score"],
+            "conditions": c["compatibilite"], "charge": c["charge"]["niveau"], "objet": (a["objet"] or "").lstrip(": "),
+            "acheteur": a.get("acheteur") or "", "reference": a.get("reference") or "", "lieu": a.get("lieu") or "",
+            "source": a.get("source"), "estimation": format_montant(a.get("estimation")),
+            "date_limite": format_date(a.get("date_limite")), "jours": c["jours_restants"],
+            "nouveaute": r["nouveaute"], "dce": r["statut_dce"], "motifs": c["motifs"][:3],
+            "domaines": r["domaines_lib"], "fiche": r["fiche_rel_sorties"], "url": a.get("url") or "",
+        })
+    (dossier / "resultats.json").write_text(json.dumps(lignes, ensure_ascii=False), encoding="utf-8")
+    (dossier / "derniere_veille.json").write_text(json.dumps({
+        "date": debut.strftime("%d/%m/%Y %H:%M"), "stats": stats, "excel": fichier_excel.name,
+        "synthese": synthese.name, "categories": {cat: sum(1 for l in lignes if l["categorie"] == cat) for cat in ORDRE_CATEGORIES},
+    }, ensure_ascii=False, default=str), encoding="utf-8")
+
+
 # ------------------------------------------------------------------ synthèses
 
 def synthese_quotidienne(resultats: list[dict], evenements: list, stats: dict, params: dict, chemin: Path) -> str:
@@ -326,13 +350,15 @@ def synthese_quotidienne(resultats: list[dict], evenements: list, stats: dict, p
     compte = " · ".join(f"{cat} : {sum(1 for r in resultats if r['classement']['categorie'] == cat)}" for cat in ORDRE_CATEGORIES)
     corps = f"""<h1>Synthèse quotidienne — {datetime.now().strftime('%d/%m/%Y')}</h1>
 <p class=mut><a href="index.html">Tableau de bord</a> · {stats.get('consultations_vues', 0)} consultations et {stats.get('bdc_vus', 0)} bons de commande parcourus · {stats.get('retenus', 0)} marchés suivis</p>
+{f'<p class=alerte>{e(stats["portail_ferme"])}</p>' if stats.get("portail_ferme") else ''}
 <p>{e(compte)}</p>
 <h2>Nouvelles opportunités ({len(nouveaux)})</h2><ul>{''.join(li(r) for r in nouveaux[:25]) or '<li class=mut>Aucune.</li>'}</ul>
 <h2>Modifications de dossiers suivis ({len(modifies)})</h2><ul>{''.join(li(r) for r in modifies[:25]) or '<li class=mut>Aucune.</li>'}</ul>
 <h2>Échéances sous {jours_alerte} jours ({len(proches)})</h2><ul>{''.join(li(r) for r in proches[:25]) or '<li class=mut>Aucune.</li>'}</ul>
 <h2>Dossiers à récupérer manuellement ({len(manuels)})</h2><ul>{''.join(li(r) for r in manuels[:25]) or '<li class=mut>Aucun.</li>'}</ul>"""
     chemin.write_text(_page("Synthèse " + datetime.now().strftime("%d/%m/%Y"), corps), encoding="utf-8")
-    texte = [f"Synthèse {datetime.now():%d/%m/%Y} — {compte}",
+    texte = ([f"ATTENTION : {stats['portail_ferme']}"] if stats.get("portail_ferme") else []) + [
+             f"Synthèse {datetime.now():%d/%m/%Y} — {compte}",
              f"  Nouvelles opportunités : {len(nouveaux)} · Modifications : {len(modifies)} · Échéances < {jours_alerte} j : {len(proches)} · DCE à récupérer : {len(manuels)}"]
     for r in [r for r in nouveaux if r["classement"]["categorie"] in (PRIORITAIRE, PARTENAIRE)][:8]:
         texte.append(f"  + [{r['classement']['categorie']}] {r['avis']['objet'][:90]} ({r['avis']['acheteur'][:40]})")

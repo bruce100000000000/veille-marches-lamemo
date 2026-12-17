@@ -19,7 +19,7 @@ portail:
 #                     d'utilisation du portail lors de chaque téléchargement.
 telechargement_dce:
   mode: desactive                  # desactive | compte
-  # Raison sociale, ICE, IF, RC et e-mail : saisis par l'utilisateur (Configurer_identite.cmd),
+  # Raison sociale, ICE, IF, RC et e-mail : saisis par l'utilisateur (application Veille LAMEMO → Réglages),
   # enregistrés dans config/identite_entreprise.yaml (local, non publié).
   pertinence_minimale: 40          # ne télécharge que les marchés au moins aussi pertinents
 
