@@ -14,8 +14,8 @@ HSE, déchets, énergie/climat, AMO, formation). Notice complète : `LISEZMOI.md
 - Tests : `python tests/test_extraction.py`.
 
 ## Installer pour un nouvel utilisateur (demande « installe la veille », « crée la tâche quotidienne »)
-1. Vérifier Python 3.11+ (`python --version`) ; sinon demander à l'utilisateur de l'installer depuis python.org en
-   cochant « Add python.exe to PATH ».
+1. Vérifier Python 3.11+ (`python --version`) ; sinon proposer `winget install -e --id Python.Python.3.12` (avec
+   l'accord de l'utilisateur) ou lui demander de l'installer depuis python.org en cochant « Add python.exe to PATH ».
 2. Lancer `Installer.cmd` (bibliothèques, tests, raccourci bureau « Veille LAMEMO », ouverture de l'application).
 3. Créer la tâche planifiée Claude décrite dans `outils/tache_claude_quotidienne.md` (outil de tâches planifiées de
    l'application Claude), en remplaçant `{DOSSIER}` par le chemin absolu de ce dossier.
